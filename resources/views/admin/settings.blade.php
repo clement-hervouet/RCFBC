@@ -11,6 +11,35 @@
         </p>
     </section>
 
+    <section class="card">
+        <h2>Logo principal</h2>
+        <div class="logo-row">
+            @if ($logoUrl)
+                <img src="{{ $logoUrl }}" alt="Logo actuel" class="logo-preview">
+            @endif
+            <p class="muted">
+                @if ($hasCustomLogo)
+                    Logo envoyé depuis l'admin.
+                @else
+                    Logo FFBB, fond retiré automatiquement. Envoyez votre propre logo s'il s'affiche mal.
+                @endif
+            </p>
+        </div>
+        <form method="post" action="{{ route('admin.logo.upload') }}" enctype="multipart/form-data">
+            @csrf
+            <label for="logo">Nouveau logo (PNG, WebP ou SVG sans fond, 2 Mo max.)</label>
+            <input id="logo" name="logo" type="file" accept="image/png,image/webp,image/svg+xml" required>
+            @error('logo') <p class="error">{{ $message }}</p> @enderror
+            <button class="primary">Envoyer</button>
+        </form>
+        @if ($hasCustomLogo)
+            <form method="post" action="{{ route('admin.logo.remove') }}">
+                @csrf
+                <button>Revenir au logo FFBB</button>
+            </form>
+        @endif
+    </section>
+
     <form method="post" action="{{ route('admin.settings.update') }}" class="card">
         @csrf
         <h2>Présentation</h2>

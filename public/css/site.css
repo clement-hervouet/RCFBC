@@ -27,21 +27,21 @@ body {
     position: fixed;
     inset: -40px;
     z-index: -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 180px);
-    grid-auto-rows: 180px;
-    place-items: center;
     overflow: hidden;
     pointer-events: none;
 }
+.tile-row { display: flex; height: 140px; align-items: center; }
+/* Every other row shifted by half a cell: a quincunx, never two side by side. */
+.tile-row:nth-child(even) { margin-left: 90px; }
 .tiles img {
+    flex: none;
     width: 84px;
     height: 84px;
+    margin: 0 48px;
     object-fit: contain;
     filter: grayscale(1);
     opacity: .14;
 }
-.tiles img:nth-child(even) { transform: translateY(90px); }
 
 .site-header {
     background: var(--primary);
@@ -70,7 +70,11 @@ body {
     width: 128px;
     height: 128px;
     object-fit: contain;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .25));
+    /* Thick shadow that follows the logo's contour (transparent background). */
+    filter:
+        drop-shadow(0 0 1px rgba(0, 0, 0, .55))
+        drop-shadow(0 0 4px rgba(0, 0, 0, .45))
+        drop-shadow(0 6px 14px rgba(0, 0, 0, .40));
 }
 
 .filters-panel { margin: 72px 0 20px; }
@@ -104,6 +108,7 @@ body {
     padding-left: 10px;
     border-left: 4px solid var(--primary);
 }
+.day { margin: 18px 0 0; font-size: 1rem; color: var(--text); }
 .subtitle { margin: 4px 0 0 14px; color: var(--muted); font-size: .9rem; }
 
 .matches { display: grid; gap: 10px; margin-top: 12px; }

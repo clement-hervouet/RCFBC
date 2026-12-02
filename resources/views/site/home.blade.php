@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $clubName }} · Résultats</title>
     <meta name="description" content="Résultats et calendrier des équipes de {{ $clubName }}.">
-    @if ($logoId)
-        <link rel="icon" href="{{ route('logo', $logoId) }}">
+    @if ($logoUrl)
+        <link rel="icon" href="{{ $logoUrl }}">
     @endif
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <style>:root { --primary: {{ $primary }}; --secondary: {{ $secondary }}; }</style>
 </head>
 <body class="layout-{{ $layout }}">
-    @if ($logoId)
-        {{-- Club logo repeated in light grey behind the page. --}}
+    @if ($logoUrl)
+        {{-- Club logo repeated in light grey behind the page, staggered rows (quincunx). --}}
         <div class="tiles" aria-hidden="true">
-            @for ($i = 0; $i < 96; $i++)
-                <img src="{{ route('logo', $logoId) }}" alt="" loading="lazy">
+            @for ($row = 0; $row < 14; $row++)
+                <div class="tile-row">
+                    @for ($i = 0; $i < 16; $i++)
+                        <img src="{{ $logoUrl }}" alt="">
+                    @endfor
+                </div>
             @endfor
         </div>
     @endif
@@ -27,8 +31,8 @@
                 <p class="eyebrow">Résultats et calendrier</p>
                 <h1>{{ $clubName }}</h1>
             </div>
-            @if ($logoId)
-                <img class="club-logo" src="{{ route('logo', $logoId) }}" alt="Logo {{ $clubName }}">
+            @if ($logoUrl)
+                <img class="club-logo" src="{{ $logoUrl }}" alt="Logo {{ $clubName }}">
             @endif
         </div>
     </header>
@@ -45,11 +49,22 @@
                     <p class="subtitle">{{ $group['subtitle'] }}</p>
                 @endif
 
-                <div class="matches">
-                    @foreach ($group['games'] as $game)
-                        @include('site.partials.match', ['game' => $game, 'showTeam' => $layout !== 'teams'])
+                @isset($group['days'])
+                    @foreach ($group['days'] as $day)
+                        <h3 class="day">{{ $day['title'] }}</h3>
+                        <div class="matches">
+                            @foreach ($day['games'] as $game)
+                                @include('site.partials.match', ['game' => $game, 'showTeam' => true])
+                            @endforeach
+                        </div>
                     @endforeach
-                </div>
+                @else
+                    <div class="matches">
+                        @foreach ($group['games'] as $game)
+                            @include('site.partials.match', ['game' => $game, 'showTeam' => $layout !== 'teams'])
+                        @endforeach
+                    </div>
+                @endisset
             </section>
         @empty
             <p class="empty">

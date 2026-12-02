@@ -94,3 +94,15 @@ a { color: var(--accent); }
 .muted { color: var(--muted); }
 .error { color: var(--error); }
 .notice { background: var(--card); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; }
+
+.logo-row { display: flex; gap: 16px; align-items: center; }
+.logo-preview {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    padding: 8px;
+    border-radius: 8px;
+    background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+    flex: none;
+}
+input[type=file] { display: block; margin-top: 4px; }

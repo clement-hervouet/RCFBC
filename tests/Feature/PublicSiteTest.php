@@ -65,6 +65,30 @@ class PublicSiteTest extends TestCase
             ->assertSee('<span class="">65</span>', false);
     }
 
+    public function test_past_matches_without_score_are_hidden(): void
+    {
+        $sync = app(ClubSync::class);
+        Game::create(['ffbb_id' => 'past-no-score'] + $sync->mapGame('8849', [
+            'team' => 'CHOLET BASKET', 'opponent' => 'OUBLIE', 'dateISO' => now()->subDays(3)->toDateString(), 'time' => '15:00',
+            'isHome' => true, 'competition' => 'Pré régionale masculine', 'isPlayed' => false,
+        ]));
+        Game::create(['ffbb_id' => 'future'] + $sync->mapGame('8849', [
+            'team' => 'CHOLET BASKET', 'opponent' => 'A VENIR', 'dateISO' => now()->addDays(3)->toDateString(), 'time' => '15:00',
+            'isHome' => true, 'competition' => 'Pré régionale masculine', 'isPlayed' => false,
+        ]));
+
+        $this->get(self::SITE.'/')->assertDontSee('OUBLIE')->assertSee('A VENIR');
+    }
+
+    public function test_weekend_layout_splits_days(): void
+    {
+        Setting::put('theme.layout', 'weekend');
+
+        // Fixture: Saturday 28 Nov (youth) and Sunday 29 Nov (seniors).
+        $this->get(self::SITE.'/')
+            ->assertSeeInOrder(['Week-end du 28 novembre 2026', 'Samedi 28 novembre', 'Dimanche 29 novembre', 'ANGERS']);
+    }
+
     public function test_filters_narrow_the_list(): void
     {
         $this->get(self::SITE.'/?categorie=SE')->assertSee('ANGERS')->assertDontSee('MAULEVRIER - 1');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Game;
 use App\Models\Setting;
+use App\Support\ClubLogo;
 use App\Support\Theme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -39,11 +40,15 @@ class SiteController extends Controller
         $filters = $this->filters($request);
         $layout = Theme::layout();
 
-        $games = $this->applyFilters(Game::query()->where('club_id', $clubId), $filters)->ordered()->get();
+        $games = $this->applyFilters(Game::query()->where('club_id', $clubId), $filters)
+            // A match from a previous day that never got a score is not shown.
+            ->where(fn ($q) => $q->where('is_played', true)->orWhere('starts_at', '>=', now()->startOfDay()))
+            ->ordered()
+            ->get();
 
         return view('site.home', [
             'clubName' => Setting::get('club.name'),
-            'logoId' => Setting::get('club.logo_id'),
+            'logoUrl' => ClubLogo::url(),
             'primary' => Theme::primary(),
             'secondary' => Theme::secondary(),
             'layout' => $layout,
@@ -116,7 +121,16 @@ class SiteController extends Controller
                 ->map(fn (Collection $items, string $monday) => [
                     'title' => self::weekendTitle($monday),
                     'subtitle' => null,
-                    'games' => $items->sortBy([['category_rank', 'asc'], ['starts_at', 'asc']])->values(),
+                    'games' => collect(),
+                    // One block per day (Saturday, Sunday…), youngest team first.
+                    'days' => $items
+                        ->groupBy(fn (Game $g) => $g->starts_at->toDateString())
+                        ->sortKeys()
+                        ->map(fn (Collection $day, string $date) => [
+                            'title' => ucfirst(\Illuminate\Support\Carbon::parse($date)->translatedFormat('l j F')),
+                            'games' => $day->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['starts_at', 'asc']])->values(),
+                        ])
+                        ->values(),
                 ])
                 ->values(),
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SetupController;
+use App\Http\Controllers\ClubLogoController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\EnsureClubConfigured;
@@ -28,6 +29,8 @@ Route::domain(config('site.admin_domain'))->name('admin.')->group(function () {
             Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
             Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
             Route::post('/sync', [SettingsController::class, 'sync'])->name('sync');
+            Route::post('/settings/logo', [SettingsController::class, 'uploadLogo'])->name('logo.upload');
+            Route::post('/settings/logo/remove', [SettingsController::class, 'removeLogo'])->name('logo.remove');
         });
     });
 });
@@ -43,3 +46,6 @@ Route::domain(config('site.public_domain'))->group(function () {
 Route::get('/logos/{id}', LogoController::class)
     ->where('id', '[0-9a-fA-F-]{36}')
     ->name('logo');
+
+// Logo uploaded from the admin (versioned URL).
+Route::get('/club-logo', ClubLogoController::class)->name('club-logo');

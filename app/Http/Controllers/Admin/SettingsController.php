@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Setting;
+use App\Support\ClubLogo;
 use App\Support\Theme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,8 @@ class SettingsController extends Controller
 
         return view('admin.settings', [
             'clubName' => Setting::get('club.name'),
-            'logoId' => Setting::get('club.logo_id'),
+            'logoUrl' => ClubLogo::url(),
+            'hasCustomLogo' => ClubLogo::hasCustom(),
             'primary' => Theme::primary(),
             'secondary' => Theme::secondary(),
             'layout' => Theme::layout(),
@@ -45,6 +47,28 @@ class SettingsController extends Controller
         Setting::put('theme.secondary', strtolower($data['secondary']));
 
         return back()->with('status', 'Réglages enregistrés.');
+    }
+
+    public function uploadLogo(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'logo' => ['required', 'file', 'max:2048', 'mimes:png,webp,svg', 'mimetypes:image/png,image/webp,image/svg+xml,image/svg'],
+        ], [
+            'logo.mimes' => 'Le logo doit être un fichier PNG, WebP ou SVG (avec fond transparent).',
+            'logo.mimetypes' => 'Le logo doit être un fichier PNG, WebP ou SVG (avec fond transparent).',
+            'logo.max' => 'Le logo ne doit pas dépasser 2 Mo.',
+        ]);
+
+        ClubLogo::store($request->file('logo'));
+
+        return back()->with('status', 'Logo enregistré.');
+    }
+
+    public function removeLogo(): RedirectResponse
+    {
+        ClubLogo::remove();
+
+        return back()->with('status', 'Logo personnalisé retiré, le logo FFBB est de nouveau utilisé.');
     }
 
     public function sync(): RedirectResponse

@@ -42,6 +42,21 @@ Caddy obtient les certificats HTTPS pour `PUBLIC_DOMAIN` et `ADMIN_DOMAIN`. Les 
    * * * * * cd /srv/rcfbc && php artisan schedule:run >> /dev/null 2>&1
    ```
 
+## Démo locale avec Docker Desktop
+
+Tout est inclus (PHP, MySQL, Caddy, synchro planifiée), aucune configuration :
+
+```sh
+docker compose -f compose.local.yml up --build
+```
+
+Le premier lancement installe les dépendances (quelques minutes). Ensuite :
+
+- Site public : http://localhost:8080
+- Admin : http://admin.localhost:8080/login, avec `admin@example.com` / `changez-moi-123` (modifiables dans `compose.local.yml`)
+
+Pour tout arrêter : `docker compose -f compose.local.yml down` (ajouter `-v` pour effacer aussi la base).
+
 ## Démo locale (sans Docker ni MySQL)
 
 Prérequis : PHP 8.3 et Composer.

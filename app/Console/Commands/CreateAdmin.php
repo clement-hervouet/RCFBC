@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateAdmin extends Command
 {
-    protected $signature = 'admin:create {email} {--name=Admin}';
+    protected $signature = 'admin:create {email} {--name=Admin} {--password= : Mot de passe (sinon demandé)}';
 
     protected $description = 'Create an admin account, or reset its password if it exists';
 
     public function handle(): int
     {
         $email = (string) $this->argument('email');
-        $password = (string) $this->secret('Mot de passe (12 caractères minimum)');
+        $password = (string) ($this->option('password') ?: $this->secret('Mot de passe (12 caractères minimum)'));
 
         $validator = Validator::make(
             ['email' => $email, 'password' => $password],

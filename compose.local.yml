@@ -1,0 +1,99 @@
+# Démo locale complète pour Docker Desktop.
+#
+#   docker compose -f compose.local.yml up --build
+#
+# Site public : http://localhost:8080
+# Admin       : http://admin.localhost:8080/login
+#               (admin@example.com / changez-moi-123, modifiables ci-dessous)
+
+x-app-env: &app-env
+  APP_NAME: RCFBC
+  APP_ENV: local
+  APP_DEBUG: "true"
+  APP_URL: http://localhost:8080
+  APP_LOCALE: fr
+  APP_TIMEZONE: Europe/Paris
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: rcfbc
+  DB_USERNAME: rcfbc
+  DB_PASSWORD: rcfbc
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  PUBLIC_DOMAIN: localhost
+  ADMIN_DOMAIN: admin.localhost
+  FFBB_API_URL: https://ffbb-api.desimone.fr
+  FFBB_SYNC_EVERY: "15"
+
+x-app: &app
+  build: .
+  entrypoint: ["/var/www/html/docker/entrypoint.sh"]
+  volumes:
+    - ./:/var/www/html
+    - vendor:/var/www/html/vendor
+
+services:
+  # One-shot: installs dependencies, creates tables and the admin account.
+  setup:
+    <<: *app
+    environment:
+      <<: *app-env
+      RUN_SETUP: "1"
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: changez-moi-123
+    command: ["true"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    environment: *app-env
+    command: ["php-fpm"]
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    environment: *app-env
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: rcfbc
+      MYSQL_USER: rcfbc
+      MYSQL_PASSWORD: rcfbc
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-urcfbc", "-prcfbc"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  vendor:
+  mysql_data:

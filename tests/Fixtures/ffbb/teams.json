@@ -1,0 +1,49 @@
+{
+ "organisme_id": 8849,
+ "nom": "CHOLET BASKET",
+ "teams": [
+  {
+   "engagement_id": "200000005334818",
+   "team_number": "1",
+   "competition": "NATIONALE FEMININE 2",
+   "competition_id": "200000002897184",
+   "poule_id": "200000003054388"
+  },
+  {
+   "engagement_id": "200000005335032",
+   "team_number": "1",
+   "competition": "NATIONALE FEMININE U15 ELITE",
+   "competition_id": "200000002897190",
+   "poule_id": "200000003054409"
+  },
+  {
+   "engagement_id": "200000005335068",
+   "team_number": "1",
+   "competition": "NATIONALE FEMININE U18 ELITE GROUPE B",
+   "competition_id": "200000002897192",
+   "poule_id": "200000003054420"
+  },
+  {
+   "engagement_id": "200000005335132",
+   "team_number": "1",
+   "competition": "NATIONALE MASCULINE U15 ELITE",
+   "competition_id": "200000002897193",
+   "poule_id": "200000003054426"
+  },
+  {
+   "engagement_id": "200000005335190",
+   "team_number": "1",
+   "competition": "NATIONALE MASCULINE U18 ELITE",
+   "competition_id": "200000002897194",
+   "poule_id": "200000003054435"
+  },
+  {
+   "engagement_id": "200000005336300",
+   "team_number": "2",
+   "competition": "Régionale féminine seniors - Division 2",
+   "competition_id": "200000002897365",
+   "poule_id": "200000003054766"
+  }
+ ],
+ "count": 85
+}

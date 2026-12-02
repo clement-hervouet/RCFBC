@@ -1,0 +1,8 @@
+# Caddy without Docker: PHP-FPM 8.3 on the same machine.
+# Replace /srv/rcfbc with the folder where the repository is cloned.
+espbb.clement-hervouet.fr, admin.espbb.clement-hervouet.fr {
+	root * /srv/rcfbc/public
+	encode zstd gzip
+	php_fastcgi unix//run/php/php8.3-fpm.sock
+	file_server
+}

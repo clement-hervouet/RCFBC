@@ -1,5 +1,50 @@
 # RCFBC
 
-Result Checker For Basketball Clubs : site public qui affiche les résultats d'un club de basket, alimenté par l'API FFBB.
+Result Checker For Basketball Clubs : site public qui affiche les résultats d'un club de basket, alimenté par l'[API FFBB](https://ffbb-api.desimone.fr/).
 
-Branches : `main` contient la version stable, `dev` la version en cours. Chaque fonctionnalité ou correctif part d'une branche dédiée fusionnée dans `dev`.
+- Site public : `espbb.clement-hervouet.fr`
+- Administration : `admin.espbb.clement-hervouet.fr` (aucun lien depuis le site public)
+
+Stack : PHP 8.3, Laravel 13, MySQL 8, Caddy.
+
+## Fonctionnement des données
+
+L'API ne garde qu'une dizaine de jours de matchs. La commande `php artisan ffbb:sync` copie les équipes et les matchs du club configuré dans MySQL, sans jamais rien supprimer : l'historique de la saison se construit au fil des synchronisations. Le site lit uniquement la base locale.
+
+La synchro tourne toutes les 15 minutes via le planificateur Laravel (`FFBB_SYNC_EVERY` dans `.env`). Tant qu'aucun club n'est choisi dans l'admin, elle ne fait rien.
+
+## Installation avec Docker
+
+```sh
+cp .env.example .env          # puis DB_HOST=mysql et un DB_PASSWORD
+docker compose up -d --build
+docker compose exec app composer install --no-dev --optimize-autoloader
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --force
+```
+
+Caddy obtient les certificats HTTPS pour `PUBLIC_DOMAIN` et `ADMIN_DOMAIN`. Les deux noms doivent pointer vers le serveur.
+
+## Installation sans Docker (Caddy + PHP-FPM + MySQL)
+
+1. Cloner le dépôt, par exemple dans `/srv/rcfbc`, puis `composer install --no-dev --optimize-autoloader`.
+2. `cp .env.example .env`, renseigner la base MySQL, puis `php artisan key:generate` et `php artisan migrate --force`.
+3. Copier `deploy/Caddyfile` dans la configuration de Caddy (adapter le chemin et le socket PHP-FPM).
+4. Donner à l'utilisateur PHP-FPM les droits d'écriture sur `storage/` et `bootstrap/cache/`.
+5. Ajouter la tâche cron du planificateur :
+   ```
+   * * * * * cd /srv/rcfbc && php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+## Développement
+
+```sh
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan test
+php artisan ffbb:sync --club=8849   # synchro manuelle d'un club donné
+```
+
+## Git
+
+`main` contient la version stable, `dev` la version en cours. Chaque fonctionnalité ou correctif part d'une branche dédiée, fusionnée dans `dev` par pull request. `dev` est fusionnée dans `main` à chaque version stable.

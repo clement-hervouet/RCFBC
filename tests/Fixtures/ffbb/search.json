@@ -1,0 +1,54 @@
+[
+ {
+  "index_uid": "ffbbserver_organismes",
+  "hits": [
+   {
+    "id": "8849",
+    "nom": "CHOLET BASKET",
+    "nom_club_pro": "CHOLET BASKET",
+    "code": "PDL0049043",
+    "type": "Groupement",
+    "logo": {
+     "id": "11be7beb-11b1-4898-9c13-0c7eac7e7097",
+     "gradient_color": "#d7191e"
+    },
+    "commune": {
+     "libelle": "CHOLET",
+     "code_postal": "49300"
+    }
+   },
+   {
+    "id": "200000002676606",
+    "nom": "RENAUDEAU SPORTS CHOLET",
+    "nom_club_pro": "",
+    "code": "PDL0049052",
+    "type": "Groupement",
+    "logo": null,
+    "commune": {
+     "libelle": "CHOLET",
+     "code_postal": "49300"
+    }
+   },
+   {
+    "id": "8851",
+    "nom": "CHOLET JF",
+    "nom_club_pro": "",
+    "code": "PDL0049045",
+    "type": "Groupement",
+    "logo": {
+     "id": "402b4b5e-d43e-4ea2-9e7f-15b848d843e1",
+     "gradient_color": "#bfcee5"
+    },
+    "commune": {
+     "libelle": "CHOLET",
+     "code_postal": "49300"
+    }
+   }
+  ],
+  "estimated_total_hits": 3
+ },
+ {
+  "index_uid": "ffbbserver_salles",
+  "hits": []
+ }
+]

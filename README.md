@@ -42,6 +42,21 @@ Caddy obtient les certificats HTTPS pour `PUBLIC_DOMAIN` et `ADMIN_DOMAIN`. Les 
    * * * * * cd /srv/rcfbc && php artisan schedule:run >> /dev/null 2>&1
    ```
 
+## Démo locale (sans Docker ni MySQL)
+
+Prérequis : PHP 8.3 et Composer.
+
+```sh
+composer install
+cp .env.example .env && php artisan key:generate
+# dans .env : DB_CONNECTION=sqlite, PUBLIC_DOMAIN=localhost, ADMIN_DOMAIN=admin.localhost
+touch database/database.sqlite && php artisan migrate
+php artisan admin:create vous@exemple.fr
+php artisan serve
+```
+
+Puis ouvrir http://admin.localhost:8000/login pour le paramétrage et http://localhost:8000 pour le site public.
+
 ## Développement
 
 ```sh

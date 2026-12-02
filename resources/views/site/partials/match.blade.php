@@ -24,7 +24,7 @@
 
         <div class="score">
             @if ($game->is_played)
-                <span>{{ $game->home_score }}</span><span class="sep">–</span><span>{{ $game->away_score }}</span>
+                <span @class(['winner' => $game->home_score > $game->away_score])>{{ $game->home_score }}</span><span class="sep">–</span><span @class(['winner' => $game->away_score > $game->home_score])>{{ $game->away_score }}</span>
             @else
                 <span class="time">{{ $game->starts_at->format('H\hi') }}</span>
             @endif

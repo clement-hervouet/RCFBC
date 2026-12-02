@@ -58,6 +58,13 @@ class PublicSiteTest extends TestCase
             ->assertSeeInOrder(['MAULEVRIER - 1', '28', '42', 'CHOLET BASKET - 4']);
     }
 
+    public function test_only_the_winning_score_is_bold(): void
+    {
+        $this->get(self::SITE.'/?categorie=SE')
+            ->assertSee('<span class="winner">70</span>', false)
+            ->assertSee('<span class="">65</span>', false);
+    }
+
     public function test_filters_narrow_the_list(): void
     {
         $this->get(self::SITE.'/?categorie=SE')->assertSee('ANGERS')->assertDontSee('MAULEVRIER - 1');
@@ -101,6 +108,7 @@ class PublicSiteTest extends TestCase
 
         Http::assertSentCount(2); // proxy miss + fallback, then cache
         Storage::disk('local')->assertExists('logos/'.$id);
+        Storage::disk('local')->assertExists('logos/'.$id.'.png');
     }
 
     public function test_unknown_logo_is_a_404(): void

@@ -13,6 +13,12 @@ L'API ne garde qu'une dizaine de jours de matchs. La commande `php artisan ffbb:
 
 La synchro tourne toutes les 15 minutes via le planificateur Laravel (`FFBB_SYNC_EVERY` dans `.env`). Tant qu'aucun club n'est choisi dans l'admin, elle ne fait rien.
 
+## Premier lancement
+
+1. Créer le compte admin : `php artisan admin:create vous@exemple.fr` (le mot de passe est demandé, 12 caractères minimum). Relancer la même commande réinitialise le mot de passe.
+2. Ouvrir `https://admin.espbb.clement-hervouet.fr/login` et se connecter.
+3. L'assistant demande le club (recherche par nom), puis les couleurs d'accent. Le site public s'affiche une fois ces deux étapes faites.
+
 ## Installation avec Docker
 
 ```sh

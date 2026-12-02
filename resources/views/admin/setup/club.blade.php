@@ -26,7 +26,7 @@
                     @csrf
                     <input type="hidden" name="club_id" value="{{ $club['id'] }}">
                     @if ($club['logo_id'])
-                        <img src="{{ rtrim(config('ffbb.base_url'), '/') }}/api/v1/assets/{{ $club['logo_id'] }}" alt="" width="40" height="40" loading="lazy">
+                        <img src="{{ route('logo', $club['logo_id']) }}" alt="" width="40" height="40" loading="lazy">
                     @else
                         <span class="logo-placeholder"></span>
                     @endif

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SetupController;
+use App\Http\Controllers\LogoController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\EnsureClubConfigured;
 use Illuminate\Support\Facades\Route;
@@ -37,3 +38,8 @@ Route::domain(config('site.admin_domain'))->name('admin.')->group(function () {
 Route::domain(config('site.public_domain'))->group(function () {
     Route::get('/', [SiteController::class, 'home'])->name('site.home');
 });
+
+// Cached club logos, available on both hosts.
+Route::get('/logos/{id}', LogoController::class)
+    ->where('id', '[0-9a-fA-F-]{36}')
+    ->name('logo');

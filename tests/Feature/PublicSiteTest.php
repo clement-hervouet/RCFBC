@@ -108,7 +108,7 @@ class PublicSiteTest extends TestCase
 
         Http::assertSentCount(2); // proxy miss + fallback, then cache
         Storage::disk('local')->assertExists('logos/'.$id);
-        Storage::disk('local')->assertExists('logos/'.$id.'.png');
+        Storage::disk('local')->assertExists('logos/'.$id.'-square.png');
     }
 
     public function test_unknown_logo_is_a_404(): void

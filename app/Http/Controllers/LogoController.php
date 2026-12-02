@@ -28,7 +28,7 @@ class LogoController extends Controller
 
         // Transparent version, computed once (SVG logos are left as they are).
         if ($mime !== 'image/svg+xml') {
-            $cutoutPath = "logos/{$id}.png";
+            $cutoutPath = "logos/{$id}-square.png";
             if (! $disk->exists($cutoutPath) && ($cutout = LogoCutout::make($bytes))) {
                 $disk->put($cutoutPath, $cutout);
             }

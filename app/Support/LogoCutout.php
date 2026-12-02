@@ -10,7 +10,7 @@ namespace App\Support;
 class LogoCutout
 {
     /** Channel value above which a pixel counts as background white. */
-    public const THRESHOLD = 235;
+    public const THRESHOLD = 228;
 
     /** PNG bytes with a transparent background, or null if GD can't read the image. */
     public static function make(string $bytes): ?string
@@ -72,10 +72,64 @@ class LogoCutout
             if ($y < $h - 1) $queue[] = [$x, $y + 1];
         }
 
+        $img = self::fitSquare($img);
+
         ob_start();
         imagepng($img);
         imagedestroy($img);
 
         return ob_get_clean() ?: null;
+    }
+
+    /** Output size: every logo ends up in the same square. */
+    public const SIZE = 256;
+
+    /** Margin kept around the logo inside the square, in pixels. */
+    public const PADDING = 8;
+
+    /**
+     * Crops away transparent margins, then centres the logo in a SIZE x SIZE
+     * transparent square, so all logos look the same size on the page.
+     */
+    protected static function fitSquare(\GdImage $img): \GdImage
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        [$minX, $minY, $maxX, $maxY] = [$w, $h, -1, -1];
+
+        for ($y = 0; $y < $h; $y++) {
+            for ($x = 0; $x < $w; $x++) {
+                if (((imagecolorat($img, $x, $y) >> 24) & 0x7F) < 120) {
+                    $minX = min($minX, $x);
+                    $maxX = max($maxX, $x);
+                    $minY = min($minY, $y);
+                    $maxY = max($maxY, $y);
+                }
+            }
+        }
+
+        if ($maxX < 0) {
+            return $img; // Fully transparent: nothing to fit.
+        }
+
+        $cropW = $maxX - $minX + 1;
+        $cropH = $maxY - $minY + 1;
+        $inner = self::SIZE - 2 * self::PADDING;
+        $scale = $inner / max($cropW, $cropH);
+        $dstW = max(1, (int) round($cropW * $scale));
+        $dstH = max(1, (int) round($cropH * $scale));
+
+        $out = imagecreatetruecolor(self::SIZE, self::SIZE);
+        imagealphablending($out, false);
+        imagesavealpha($out, true);
+        imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+        imagecopyresampled(
+            $out, $img,
+            intdiv(self::SIZE - $dstW, 2), intdiv(self::SIZE - $dstH, 2), $minX, $minY,
+            $dstW, $dstH, $cropW, $cropH,
+        );
+        imagedestroy($img);
+
+        return $out;
     }
 }

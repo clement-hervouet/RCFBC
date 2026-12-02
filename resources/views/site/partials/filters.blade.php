@@ -1,3 +1,8 @@
+@php($activeCount = collect($filters)->except('periode')->filter()->count() + ($filters['periode'] !== 'tout' ? 1 : 0))
+<details class="filters-panel" id="filters-panel" @if ($activeCount) open @endif>
+    <summary>
+        <span>Filtres @if ($activeCount)<span class="filters-count">({{ $activeCount }})</span>@endif</span>
+    </summary>
 <form method="get" action="{{ route('site.home') }}" class="filters" id="filters">
     <label>
         <span>Période</span>
@@ -55,8 +60,13 @@
         @endif
     </div>
 </form>
+</details>
 <script>
     // Apply a filter as soon as it changes; the button stays as a fallback.
     document.getElementById('filters').addEventListener('change', e => e.currentTarget.submit());
     document.querySelector('#filters .apply').hidden = true;
+    // Filters are always shown on larger screens, folded by default on phones.
+    if (window.matchMedia('(min-width: 521px)').matches) {
+        document.getElementById('filters-panel').open = true;
+    }
 </script>

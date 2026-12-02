@@ -20,10 +20,30 @@ class LogoCutoutTest extends TestCase
 
         $out = imagecreatefromstring(LogoCutout::make($png));
 
+        // Square output, logo cropped and scaled to fill it.
+        $this->assertSame(LogoCutout::SIZE, imagesx($out));
+        $this->assertSame(LogoCutout::SIZE, imagesy($out));
+
         $alpha = fn ($x, $y) => (imagecolorat($out, $x, $y) >> 24) & 0x7F;
-        $this->assertSame(127, $alpha(0, 0));    // outer white removed
-        $this->assertSame(0, $alpha(6, 6));      // red kept
-        $this->assertSame(0, $alpha(15, 15));    // enclosed white kept
+        $mid = intdiv(LogoCutout::SIZE, 2);
+        $this->assertSame(127, $alpha(0, 0));                          // padding is transparent
+        $this->assertSame(0, $alpha(LogoCutout::PADDING + 10, $mid));  // red ring reaches the edge
+        $this->assertSame(0, $alpha($mid, $mid));                      // enclosed white kept
+    }
+
+    public function test_small_logo_on_wide_white_canvas_is_enlarged(): void
+    {
+        // Tiny 10x10 logo in the middle of a 200x100 white rectangle.
+        $img = imagecreatetruecolor(200, 100);
+        imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255));
+        imagefilledrectangle($img, 95, 45, 104, 54, imagecolorallocate($img, 0, 0, 200));
+        ob_start();
+        imagepng($img);
+        $out = imagecreatefromstring(LogoCutout::make(ob_get_clean()));
+
+        $alpha = fn ($x, $y) => (imagecolorat($out, $x, $y) >> 24) & 0x7F;
+        $this->assertSame(0, $alpha(LogoCutout::PADDING + 2, LogoCutout::PADDING + 2));
+        $this->assertSame(127, $alpha(2, 2));
     }
 
     public function test_unreadable_bytes_return_null(): void

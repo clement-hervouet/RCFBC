@@ -28,20 +28,20 @@ body {
     inset: -40px;
     z-index: -1;
     display: grid;
-    grid-template-columns: repeat(auto-fill, 150px);
-    grid-auto-rows: 150px;
+    grid-template-columns: repeat(auto-fill, 180px);
+    grid-auto-rows: 180px;
     place-items: center;
     overflow: hidden;
     pointer-events: none;
 }
 .tiles img {
-    width: 56px;
-    height: 56px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
     filter: grayscale(1);
-    opacity: .07;
+    opacity: .14;
 }
-.tiles img:nth-child(even) { transform: translateY(75px); }
+.tiles img:nth-child(even) { transform: translateY(90px); }
 
 .site-header {
     background: var(--primary);
@@ -73,11 +73,12 @@ body {
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .25));
 }
 
+.filters-panel { margin: 72px 0 20px; }
+.filters-panel > summary { display: none; }
 .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
-    margin: 72px 0 20px;
     padding: 14px;
     background: var(--card);
     border: 1px solid var(--border);
@@ -170,6 +171,25 @@ body {
     .score { font-size: 1.1rem; }
     .site-header .wrap { min-height: 88px; padding-right: 104px; }
     .club-logo { width: 88px; height: 88px; bottom: -36px; }
-    .filters { margin-top: 52px; }
+    .filters-panel { margin-top: 52px; }
+    /* Filters folded behind a button on phones. */
+    .filters-panel > summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+    }
+    .filters-panel > summary::-webkit-details-marker { display: none; }
+    .filters-panel > summary::after { content: "▾"; color: var(--muted); }
+    .filters-panel[open] > summary { border-radius: 12px 12px 0 0; border-bottom: 0; }
+    .filters-panel[open] > summary::after { content: "▴"; }
+    .filters-panel[open] .filters { border-radius: 0 0 12px 12px; }
+    .filters-count { color: var(--primary); }
     .pill { font-size: .8rem; padding: 3px 10px; }
 }

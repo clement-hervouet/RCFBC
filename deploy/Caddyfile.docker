@@ -5,7 +5,7 @@ espbb.clement-hervouet.fr, admin.espbb.clement-hervouet.fr {
 	encode zstd gzip
 
 	# PHP-FPM du conteneur ; le code y est monté dans /var/www/html.
-	php_fastcgi 127.0.0.1:9000 {
+	php_fastcgi 127.0.0.1:9001 {
 		root /var/www/html/public
 	}
 

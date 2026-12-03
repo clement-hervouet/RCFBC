@@ -36,7 +36,7 @@ services:
     # FastCGI only reachable from the server itself, for the host's Caddy.
     # Never publish this port on a public interface.
     ports:
-      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:${FPM_PORT:-9001}:9000"
     depends_on:
       setup:
         condition: service_completed_successfully

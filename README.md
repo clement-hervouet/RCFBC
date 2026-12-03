@@ -21,7 +21,7 @@ La synchro tourne via le planificateur Laravel : toutes les heures du samedi 10 
 
 ## Mise en production avec Docker, derrière un Caddy existant
 
-PHP-FPM, le planificateur et MySQL tournent en Docker. Le Caddy déjà installé sur le serveur sert les fichiers statiques et transmet le PHP au conteneur, qui n'écoute que sur `127.0.0.1:9000`.
+PHP-FPM, le planificateur et MySQL tournent en Docker. Le Caddy déjà installé sur le serveur sert les fichiers statiques et transmet le PHP au conteneur, qui n'écoute que sur `127.0.0.1:9001` (port modifiable avec `FPM_PORT` dans `.env`, pour ne pas gêner un autre conteneur PHP sur 9000).
 
 ```sh
 git clone -b main https://github.com/clement-hervouet/rcfbc.git /srv/rcfbc && cd /srv/rcfbc

@@ -126,9 +126,10 @@ class SiteController extends Controller
                     'days' => $items
                         ->groupBy(fn (Game $g) => $g->starts_at->toDateString())
                         ->sortKeys()
+                        // Results by level (youngest first), then upcoming matches by kick-off time.
                         ->map(fn (Collection $day, string $date) => [
                             'title' => ucfirst(\Illuminate\Support\Carbon::parse($date)->translatedFormat('l j F')),
-                            'games' => $day->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['starts_at', 'asc']])->values(),
+                            'games' => self::displayOrder($day),
                         ])
                         ->values(),
                 ])
@@ -137,7 +138,7 @@ class SiteController extends Controller
             'cards' => collect([[
                 'title' => null,
                 'subtitle' => null,
-                'games' => $games->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['starts_at', 'asc']])->values(),
+                'games' => self::displayOrder($games),
             ]]),
 
             // Default: one section per team, youngest to seniors.
@@ -150,6 +151,16 @@ class SiteController extends Controller
                 ])
                 ->values(),
         };
+    }
+
+    /** Results first, by level (youngest to seniors); then upcoming matches by kick-off time. */
+    public static function displayOrder(Collection $games): Collection
+    {
+        [$played, $upcoming] = $games->partition(fn (Game $g) => $g->is_played);
+
+        return $played->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['club_team', 'asc'], ['starts_at', 'asc']])
+            ->concat($upcoming->sortBy([['starts_at', 'asc'], ['category_rank', 'asc'], ['gender', 'asc']]))
+            ->values();
     }
 
     public static function categoryLabel(string $code): string

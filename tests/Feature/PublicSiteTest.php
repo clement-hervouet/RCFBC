@@ -89,6 +89,25 @@ class PublicSiteTest extends TestCase
             ->assertSeeInOrder(['Week-end du 28 novembre 2026', 'Samedi 28 novembre', 'Dimanche 29 novembre', 'ANGERS']);
     }
 
+    public function test_results_by_level_then_upcoming_by_time(): void
+    {
+        $sync = app(ClubSync::class);
+        $day = now()->addDays(2)->toDateString();
+        $add = fn (string $id, string $opponent, string $competition, string $time, bool $played) => Game::create(['ffbb_id' => $id] + $sync->mapGame('8849', [
+            'team' => 'CHOLET BASKET', 'opponent' => $opponent, 'dateISO' => $day, 'time' => $time, 'isHome' => true,
+            'competition' => $competition, 'isPlayed' => $played, 'scoreEquipe1' => $played ? 50 : null, 'scoreEquipe2' => $played ? 40 : null,
+        ]));
+        $add('r-se', 'RES SENIOR', 'Pré régionale masculine', '09:00', true);
+        $add('r-u11', 'RES U11', 'Départementale masculine U11', '11:00', true);
+        $add('u-u17', 'AV U17', 'Départementale masculine U17', '14:00', false);
+        $add('u-u13', 'AV U13', 'Départementale masculine U13', '16:00', false);
+
+        foreach (['weekend', 'cards'] as $layout) {
+            Setting::put('theme.layout', $layout);
+            $this->get(self::SITE.'/?periode=tout')->assertSeeInOrder(['RES U11', 'RES SENIOR', 'AV U17', 'AV U13']);
+        }
+    }
+
     public function test_filters_narrow_the_list(): void
     {
         $this->get(self::SITE.'/?categorie=SE')->assertSee('ANGERS')->assertDontSee('MAULEVRIER - 1');

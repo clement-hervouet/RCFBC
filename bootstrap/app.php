@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Guests hitting an admin page land on the admin login (never linked publicly).
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.home'));
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -65,7 +65,8 @@ Prérequis : PHP 8.3 et Composer.
 composer install
 cp .env.example .env && php artisan key:generate
 # dans .env : DB_CONNECTION=sqlite, supprimer la ligne DB_DATABASE,
-#             PUBLIC_DOMAIN=localhost et ADMIN_DOMAIN=admin.localhost
+#             PUBLIC_DOMAIN=localhost, ADMIN_DOMAIN=admin.localhost,
+#             APP_ENV=local, APP_DEBUG=true, SESSION_SECURE_COOKIE=false
 touch database/database.sqlite && php artisan migrate
 php artisan admin:create vous@exemple.fr
 php artisan serve

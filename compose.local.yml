@@ -21,6 +21,7 @@ x-app-env: &app-env
   DB_USERNAME: rcfbc
   DB_PASSWORD: rcfbc
   SESSION_DRIVER: database
+  SESSION_SECURE_COOKIE: "false"   # plain HTTP in local demo
   CACHE_STORE: database
   QUEUE_CONNECTION: sync
   PUBLIC_DOMAIN: localhost

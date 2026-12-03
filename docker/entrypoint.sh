@@ -3,9 +3,9 @@
 set -e
 cd /var/www/html
 
-if [ "$RUN_SETUP" = "1" ] && [ ! -f vendor/autoload.php ]; then
-    echo "Installation des dépendances PHP (première fois, quelques minutes)…"
-    composer install --no-interaction --prefer-dist --no-progress
+if [ "$RUN_SETUP" = "1" ]; then
+    echo "Installation des dépendances PHP (la première fois prend quelques minutes)…"
+    composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
 fi
 
 # One APP_KEY shared by every container, kept in storage/ between restarts.

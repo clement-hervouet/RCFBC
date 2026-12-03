@@ -19,23 +19,26 @@ La synchro tourne via le planificateur Laravel : toutes les heures du samedi 10 
 2. Ouvrir `https://admin.espbb.clement-hervouet.fr/login` et se connecter.
 3. L'assistant demande le club (recherche par nom), puis les couleurs d'accent. Le site public s'affiche une fois ces deux étapes faites.
 
-## Installation avec Docker
+## Mise en production avec Docker, derrière un Caddy existant
+
+PHP-FPM, le planificateur et MySQL tournent en Docker. Le Caddy déjà installé sur le serveur sert les fichiers statiques et transmet le PHP au conteneur, qui n'écoute que sur `127.0.0.1:9000`.
 
 ```sh
-cp .env.example .env          # puis DB_HOST=mysql et un DB_PASSWORD
-docker compose up -d --build
-docker compose exec app composer install --no-dev --optimize-autoloader
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --force
+git clone -b main https://github.com/clement-hervouet/rcfbc.git /srv/rcfbc && cd /srv/rcfbc
+cp .env.example .env          # puis DB_HOST=mysql et un DB_PASSWORD solide
+docker compose up -d --build  # installe les dépendances, crée la clé et migre la base
+docker compose exec app php artisan admin:create vous@exemple.fr
 ```
 
-Caddy obtient les certificats HTTPS pour `PUBLIC_DOMAIN` et `ADMIN_DOMAIN`. Les deux noms doivent pointer vers le serveur.
+Ajouter ensuite le bloc de `deploy/Caddyfile.docker` à la configuration du Caddy (adapter `/srv/rcfbc` si besoin), puis `systemctl reload caddy`. Les deux noms de domaine doivent pointer vers le serveur ; Caddy gère les certificats HTTPS.
+
+Mise à jour : `git pull && docker compose up -d --build`.
 
 ## Installation sans Docker (Caddy + PHP-FPM + MySQL)
 
 1. Cloner le dépôt, par exemple dans `/srv/rcfbc`, puis `composer install --no-dev --optimize-autoloader`.
 2. `cp .env.example .env`, renseigner la base MySQL, puis `php artisan key:generate` et `php artisan migrate --force`.
-3. Copier `deploy/Caddyfile` dans la configuration de Caddy (adapter le chemin et le socket PHP-FPM).
+3. Copier `deploy/Caddyfile` (variante PHP-FPM installé sur le serveur) dans la configuration de Caddy (adapter le chemin et le socket PHP-FPM).
 4. Donner à l'utilisateur PHP-FPM les droits d'écriture sur `storage/` et `bootstrap/cache/`.
 5. Ajouter la tâche cron du planificateur :
    ```

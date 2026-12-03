@@ -1,13 +1,5 @@
-# À ajouter au Caddyfile du serveur quand PHP tourne dans Docker
-# (docker-compose.yml). Remplacer /srv/rcfbc par le dossier du dépôt.
+# Bloc à ajouter au Caddyfile du Caddy du serveur (conteneur sur le réseau
+# caddy_default). Caddy gère le HTTPS et transmet tout au serveur web de l'appli.
 espbb.clement-hervouet.fr, admin.espbb.clement-hervouet.fr {
-	root * /srv/rcfbc/public
-	encode zstd gzip
-
-	# PHP-FPM du conteneur ; le code y est monté dans /var/www/html.
-	php_fastcgi 127.0.0.1:9001 {
-		root /var/www/html/public
-	}
-
-	file_server
+	reverse_proxy rcfbc-web:80
 }

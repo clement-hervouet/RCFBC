@@ -1,5 +1,6 @@
-# Production : PHP-FPM, planificateur et MySQL en Docker, derrière le Caddy
-# déjà installé sur le serveur (voir deploy/Caddyfile.docker).
+# Production : PHP-FPM, serveur web, planificateur et MySQL en Docker, derrière
+# le Caddy du serveur (conteneur sur le réseau caddy_default, voir
+# deploy/Caddyfile.docker).
 #
 #   cp .env.example .env    # puis DB_HOST=mysql, DB_PASSWORD, ADMIN_DOMAIN…
 #   docker compose up -d --build
@@ -33,13 +34,24 @@ services:
   app:
     <<: *app
     command: ["php-fpm"]
-    # FastCGI only reachable from the server itself, for the host's Caddy.
-    # Never publish this port on a public interface.
-    ports:
-      - "127.0.0.1:${FPM_PORT:-9001}:9000"
     depends_on:
       setup:
         condition: service_completed_successfully
+
+  # Serves public/ and passes PHP to app. Only reachable by the front Caddy,
+  # through the shared caddy_default network; no port is published.
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./docker/Caddyfile.web:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    networks:
+      default:
+      caddy:
+        aliases: [rcfbc-web]
+    depends_on:
+      - app
 
   scheduler:
     <<: *app
@@ -63,6 +75,11 @@ services:
       retries: 30
     volumes:
       - mysql_data:/var/lib/mysql
+
+networks:
+  caddy:
+    name: ${CADDY_NETWORK:-caddy_default}
+    external: true
 
 volumes:
   vendor:

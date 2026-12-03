@@ -21,16 +21,16 @@ La synchro tourne via le planificateur Laravel : toutes les heures du samedi 10 
 
 ## Mise en production avec Docker, derrière un Caddy existant
 
-PHP-FPM, le planificateur et MySQL tournent en Docker. Le Caddy déjà installé sur le serveur sert les fichiers statiques et transmet le PHP au conteneur, qui n'écoute que sur `127.0.0.1:9001` (port modifiable avec `FPM_PORT` dans `.env`, pour ne pas gêner un autre conteneur PHP sur 9000).
+PHP-FPM, un petit serveur web, le planificateur et MySQL tournent en Docker. Le Caddy du serveur (lui-même en conteneur, sur le réseau `caddy_default`) gère le HTTPS et transmet tout au conteneur `rcfbc-web`. Aucun port de l'appli n'est publié.
 
 ```sh
 git clone -b main https://github.com/clement-hervouet/rcfbc.git /srv/rcfbc && cd /srv/rcfbc
-cp .env.example .env          # puis DB_HOST=mysql et un DB_PASSWORD solide
+cp .env.example .env          # puis un DB_PASSWORD solide (DB_HOST est forcé à mysql)
 docker compose up -d --build  # installe les dépendances, crée la clé et migre la base
 docker compose exec app php artisan admin:create vous@exemple.fr
 ```
 
-Ajouter ensuite le bloc de `deploy/Caddyfile.docker` à la configuration du Caddy (adapter `/srv/rcfbc` si besoin), puis `systemctl reload caddy`. Les deux noms de domaine doivent pointer vers le serveur ; Caddy gère les certificats HTTPS.
+Ajouter ensuite le bloc de `deploy/Caddyfile.docker` au Caddyfile du Caddy, puis le recharger (`docker exec <conteneur caddy> caddy reload --config /etc/caddy/Caddyfile`). Les deux noms de domaine doivent pointer vers le serveur. Si le réseau de Caddy porte un autre nom, le préciser avec `CADDY_NETWORK` dans `.env`.
 
 Mise à jour : `git pull && docker compose up -d --build`.
 

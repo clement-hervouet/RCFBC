@@ -15,9 +15,9 @@
     @if ($logoUrl)
         {{-- Club logo repeated in light grey behind the page, staggered rows (quincunx). --}}
         <div class="tiles" aria-hidden="true">
-            @for ($row = 0; $row < 14; $row++)
+            @for ($row = 0; $row < 24; $row++)
                 <div class="tile-row">
-                    @for ($i = 0; $i < 16; $i++)
+                    @for ($i = 0; $i < 18; $i++)
                         <img src="{{ $logoUrl }}" alt="">
                     @endfor
                 </div>

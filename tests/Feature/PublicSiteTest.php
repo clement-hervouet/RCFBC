@@ -143,4 +143,9 @@ class PublicSiteTest extends TestCase
         $this->get(self::SITE.'/logos/00000000-0000-0000-0000-000000000000')->assertNotFound();
         $this->get(self::SITE.'/logos/not-a-uuid')->assertNotFound();
     }
+
+    public function test_match_cards_do_not_show_the_venue(): void
+    {
+        $this->get(self::SITE.'/')->assertOk()->assertDontSee('SALLE ');
+    }
 }

@@ -30,14 +30,14 @@ body {
     overflow: hidden;
     pointer-events: none;
 }
-.tile-row { display: flex; height: 140px; align-items: center; }
+.tile-row { display: flex; height: 190px; align-items: center; }
 /* Every other row shifted by half a cell: a quincunx, never two side by side. */
-.tile-row:nth-child(even) { margin-left: 90px; }
+.tile-row:nth-child(even) { margin-left: 140px; }
 .tiles img {
     flex: none;
     width: 84px;
     height: 84px;
-    margin: 0 48px;
+    margin: 0 98px;
     object-fit: contain;
     filter: grayscale(1);
     opacity: .14;
@@ -50,8 +50,8 @@ body {
 }
 .site-header .wrap {
     position: relative;
-    min-height: 104px;
-    padding-right: 160px;
+    min-height: 112px;
+    padding-right: 210px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -65,10 +65,10 @@ body {
 .club-logo {
     position: absolute;
     right: 16px;
-    bottom: -56px;
+    bottom: -84px;
     z-index: 2;
-    width: 128px;
-    height: 128px;
+    width: 184px;
+    height: 184px;
     object-fit: contain;
     /* Thick shadow that follows the logo's contour (transparent background). */
     filter:
@@ -77,7 +77,7 @@ body {
         drop-shadow(0 6px 14px rgba(0, 0, 0, .40));
 }
 
-.filters-panel { margin: 72px 0 20px; }
+.filters-panel { margin: 100px 0 20px; }
 .filters-panel > summary { display: none; }
 .filters {
     display: grid;
@@ -136,7 +136,7 @@ body {
 }
 .team { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .team.away { justify-content: flex-end; text-align: right; }
-.team img, .logo-empty { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.team img, .logo-empty { width: 68px; height: 68px; object-fit: contain; flex: none; }
 .name { font-size: .95rem; overflow-wrap: break-word; min-width: 0; }
 .is-club .name { font-weight: 700; color: var(--primary); }
 
@@ -152,7 +152,11 @@ body {
 }
 .score .sep { color: var(--muted); }
 .score .winner { font-weight: 800; }
-.score .time { font-size: 1rem; color: var(--muted); }
+.score.upcoming {
+    background: color-mix(in srgb, var(--secondary) 35%, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--secondary) 60%, #fff);
+}
+.score .time { font-size: 1.05rem; font-weight: 700; color: var(--text); }
 
 .level { font-size: .82rem; color: var(--muted); }
 
@@ -168,15 +172,15 @@ body {
 
 @media (max-width: 520px) {
     .name { font-size: .85rem; }
-    .team img, .logo-empty { width: 40px; height: 40px; }
+    .team img, .logo-empty { width: 52px; height: 52px; }
     /* Logo above the name so long club names have the full column. */
     body:not(.layout-cards) .team { flex-direction: column; justify-content: flex-start; text-align: center; gap: 4px; }
     body:not(.layout-cards) .team.away { flex-direction: column-reverse; justify-content: flex-end; }
     .name { font-size: .82rem; }
     .score { font-size: 1.1rem; }
-    .site-header .wrap { min-height: 88px; padding-right: 104px; }
-    .club-logo { width: 88px; height: 88px; bottom: -36px; }
-    .filters-panel { margin-top: 52px; }
+    .site-header .wrap { min-height: 92px; padding-right: 128px; }
+    .club-logo { width: 116px; height: 116px; bottom: -50px; }
+    .filters-panel { margin-top: 64px; }
     /* Filters folded behind a button on phones. */
     .filters-panel > summary {
         display: flex;

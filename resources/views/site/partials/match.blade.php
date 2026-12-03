@@ -22,7 +22,7 @@
             <span class="name">{{ $game->home_name }}</span>
         </div>
 
-        <div class="score">
+        <div @class(['score', 'upcoming' => ! $game->is_played])>
             @if ($game->is_played)
                 <span @class(['winner' => $game->home_score > $game->away_score])>{{ $game->home_score }}</span><span class="sep">–</span><span @class(['winner' => $game->away_score > $game->home_score])>{{ $game->away_score }}</span>
             @else
@@ -45,8 +45,5 @@
             <strong>{{ \App\Http\Controllers\SiteController::teamTitle($game) }}</strong> ·
         @endif
         {{ $game->competition }}@if ($game->poule) · {{ $game->poule }}@endif
-        @if ($game->location && ! $game->is_played)
-            <span class="location">· {{ $game->location }}</span>
-        @endif
     </div>
 </article>

@@ -25,7 +25,7 @@ PHP-FPM, un petit serveur web, le planificateur et MySQL tournent en Docker. Le 
 
 ```sh
 git clone -b main https://github.com/clement-hervouet/rcfbc.git /srv/rcfbc && cd /srv/rcfbc
-cp .env.example .env          # puis DB_HOST=mysql et un DB_PASSWORD solide
+cp .env.example .env          # puis un DB_PASSWORD solide (DB_HOST est forcé à mysql)
 docker compose up -d --build  # installe les dépendances, crée la clé et migre la base
 docker compose exec app php artisan admin:create vous@exemple.fr
 ```

@@ -2,7 +2,7 @@
 # le Caddy du serveur (conteneur sur le réseau caddy_default, voir
 # deploy/Caddyfile.docker).
 #
-#   cp .env.example .env    # puis DB_HOST=mysql, DB_PASSWORD, ADMIN_DOMAIN…
+#   cp .env.example .env    # puis DB_PASSWORD (DB_HOST est forcé à mysql)
 #   docker compose up -d --build
 #   docker compose exec app php artisan admin:create vous@exemple.fr
 #
@@ -13,6 +13,7 @@ x-app: &app
   env_file: .env
   environment:
     COMPOSER_NO_DEV: "1"
+    DB_HOST: mysql  # the MySQL service below, whatever .env says
   entrypoint: ["/var/www/html/docker/entrypoint.sh"]
   volumes:
     - ./:/var/www/html
@@ -25,6 +26,7 @@ services:
     restart: "no"
     environment:
       COMPOSER_NO_DEV: "1"
+      DB_HOST: mysql
       RUN_SETUP: "1"
     command: ["php", "artisan", "optimize"]
     depends_on:
@@ -34,6 +36,10 @@ services:
   app:
     <<: *app
     command: ["php-fpm"]
+    # Unique name: "app" may also exist on caddy_default (another project).
+    networks:
+      default:
+        aliases: [rcfbc-app]
     depends_on:
       setup:
         condition: service_completed_successfully

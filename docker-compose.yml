@@ -1,42 +1,52 @@
-# Production-like stack: Caddy (HTTPS) + PHP-FPM + scheduler + MySQL.
-# The code is mounted from this folder, so deploying is "git pull" then
-# "docker compose exec app php artisan migrate --force".
+# Production : PHP-FPM, planificateur et MySQL en Docker, derrière le Caddy
+# déjà installé sur le serveur (voir deploy/Caddyfile.docker).
+#
+#   cp .env.example .env    # puis DB_HOST=mysql, DB_PASSWORD, ADMIN_DOMAIN…
+#   docker compose up -d --build
+#   docker compose exec app php artisan admin:create vous@exemple.fr
+#
+# Mise à jour : git pull && docker compose up -d --build
+x-app: &app
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    COMPOSER_NO_DEV: "1"
+  entrypoint: ["/var/www/html/docker/entrypoint.sh"]
+  volumes:
+    - ./:/var/www/html
+    - vendor:/var/www/html/vendor
+
 services:
-  app:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ./:/var/www/html
+  # One-shot at each start: dependencies and database migrations.
+  setup:
+    <<: *app
+    restart: "no"
+    environment:
+      COMPOSER_NO_DEV: "1"
+      RUN_SETUP: "1"
+    command: ["php", "artisan", "optimize"]
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    command: ["php-fpm"]
+    # FastCGI only reachable from the server itself, for the host's Caddy.
+    # Never publish this port on a public interface.
+    ports:
+      - "127.0.0.1:${FPM_PORT:-9001}:9000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
 
   scheduler:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    command: php artisan schedule:work
-    volumes:
-      - ./:/var/www/html
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
     depends_on:
-      - mysql
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-localhost}
-      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-admin.localhost}
-    volumes:
-      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./public:/var/www/html/public:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - app
+      setup:
+        condition: service_completed_successfully
 
   mysql:
     image: mysql:8.4
@@ -44,12 +54,16 @@ services:
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-rcfbc}
       MYSQL_USER: ${DB_USERNAME:-rcfbc}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?définir DB_PASSWORD dans .env}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     volumes:
       - mysql_data:/var/lib/mysql
 
 volumes:
-  caddy_data:
-  caddy_config:
+  vendor:
   mysql_data:

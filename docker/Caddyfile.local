@@ -1,0 +1,7 @@
+# Local demo: plain HTTP on any host name (localhost and admin.localhost).
+:80 {
+	root * /var/www/html/public
+	encode gzip
+	php_fastcgi app:9000
+	file_server
+}

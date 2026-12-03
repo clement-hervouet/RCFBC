@@ -1,0 +1,15 @@
+# Inner web server of the app. TLS is handled by the server's own Caddy,
+# which reaches this container as rcfbc-web:80 on the caddy_default network.
+{
+	servers {
+		# Keep X-Forwarded-Proto/For from the front Caddy (Docker private network).
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	root * /var/www/html/public
+	encode zstd gzip
+	php_fastcgi app:9000
+	file_server
+}

@@ -126,9 +126,10 @@ class SiteController extends Controller
                     'days' => $items
                         ->groupBy(fn (Game $g) => $g->starts_at->toDateString())
                         ->sortKeys()
+                        // Results by level (youngest first), then upcoming matches by kick-off time.
                         ->map(fn (Collection $day, string $date) => [
                             'title' => ucfirst(\Illuminate\Support\Carbon::parse($date)->translatedFormat('l j F')),
-                            'games' => $day->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['starts_at', 'asc']])->values(),
+                            'games' => self::displayOrder($day),
                         ])
                         ->values(),
                 ])
@@ -137,12 +138,13 @@ class SiteController extends Controller
             'cards' => collect([[
                 'title' => null,
                 'subtitle' => null,
-                'games' => $games->sortBy([['category_rank', 'asc'], ['gender', 'asc'], ['starts_at', 'asc']])->values(),
+                'games' => self::displayOrder($games),
             ]]),
 
             // Default: one section per team, youngest to seniors.
             default => $games
                 ->groupBy(fn (Game $g) => $g->category_rank.'|'.$g->gender.'|'.$g->club_team)
+                ->sortBy(fn (Collection $items) => [$items->first()->category_rank, $items->first()->gender, -$items->first()->teamNumber()])
                 ->map(fn (Collection $items) => [
                     'title' => self::teamTitle($items->first()),
                     'subtitle' => $items->pluck('competition')->unique()->implode(' · '),
@@ -150,6 +152,19 @@ class SiteController extends Controller
                 ])
                 ->values(),
         };
+    }
+
+    /** Results first, by level (youngest to seniors, team 3 before team 2 before team 1); then upcoming matches by kick-off time. */
+    public static function displayOrder(Collection $games): Collection
+    {
+        [$played, $upcoming] = $games->partition(fn (Game $g) => $g->is_played);
+
+        return $played->sortBy([
+            fn (Game $a, Game $b) => [$a->category_rank, $a->gender, -$a->teamNumber(), $a->starts_at]
+                <=> [$b->category_rank, $b->gender, -$b->teamNumber(), $b->starts_at],
+        ])
+            ->concat($upcoming->sortBy([['starts_at', 'asc'], ['category_rank', 'asc'], ['gender', 'asc']]))
+            ->values();
     }
 
     public static function categoryLabel(string $code): string

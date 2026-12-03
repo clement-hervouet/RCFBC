@@ -14,11 +14,7 @@
 
     <div class="teams">
         <div class="team home {{ $game->club_is_home ? 'is-club' : '' }}">
-            @if ($game->home_logo_id)
-                <img src="{{ route('logo', $game->home_logo_id) }}" alt="" loading="lazy" width="32" height="32">
-            @else
-                <span class="logo-empty"></span>
-            @endif
+            @include('site.partials.team-logo', ['logoId' => $game->home_logo_id, 'name' => $game->home_name, 'isClub' => $game->club_is_home])
             <span class="name">{{ $game->home_name }}</span>
         </div>
 
@@ -32,11 +28,7 @@
 
         <div class="team away {{ $game->club_is_home ? '' : 'is-club' }}">
             <span class="name">{{ $game->away_name }}</span>
-            @if ($game->away_logo_id)
-                <img src="{{ route('logo', $game->away_logo_id) }}" alt="" loading="lazy" width="32" height="32">
-            @else
-                <span class="logo-empty"></span>
-            @endif
+            @include('site.partials.team-logo', ['logoId' => $game->away_logo_id, 'name' => $game->away_name, 'isClub' => ! $game->club_is_home])
         </div>
     </div>
 

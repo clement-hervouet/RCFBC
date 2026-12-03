@@ -148,4 +148,15 @@ class PublicSiteTest extends TestCase
     {
         $this->get(self::SITE.'/')->assertOk()->assertDontSee('SALLE ');
     }
+
+    public function test_team_without_logo_gets_an_initials_badge(): void
+    {
+        $sync = app(ClubSync::class);
+        Game::create(['ffbb_id' => 'no-logo'] + $sync->mapGame('8849', [
+            'team' => 'CHOLET BASKET', 'opponent' => 'IE - CTC NORD MAYENNE BASKET - 1', 'dateISO' => now()->addDay()->toDateString(),
+            'time' => '15:00', 'isHome' => true, 'competition' => 'Pré régionale masculine', 'isPlayed' => false,
+        ]));
+
+        $this->get(self::SITE.'/')->assertSee('aria-hidden="true">NM</span>', false);
+    }
 }

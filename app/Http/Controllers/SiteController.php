@@ -144,7 +144,7 @@ class SiteController extends Controller
             // Default: one section per team, youngest to seniors.
             default => $games
                 ->groupBy(fn (Game $g) => $g->category_rank.'|'.$g->gender.'|'.$g->club_team)
-                ->sortBy(fn (Collection $items) => [$items->first()->category_rank, $items->first()->gender, $items->first()->teamNumber()])
+                ->sortBy(fn (Collection $items) => [$items->first()->category_rank, $items->first()->gender, -$items->first()->teamNumber()])
                 ->map(fn (Collection $items) => [
                     'title' => self::teamTitle($items->first()),
                     'subtitle' => $items->pluck('competition')->unique()->implode(' · '),
@@ -154,14 +154,14 @@ class SiteController extends Controller
         };
     }
 
-    /** Results first, by level (youngest to seniors, team 1 before team 2); then upcoming matches by kick-off time. */
+    /** Results first, by level (youngest to seniors, team 3 before team 2 before team 1); then upcoming matches by kick-off time. */
     public static function displayOrder(Collection $games): Collection
     {
         [$played, $upcoming] = $games->partition(fn (Game $g) => $g->is_played);
 
         return $played->sortBy([
-            fn (Game $a, Game $b) => [$a->category_rank, $a->gender, $a->teamNumber(), $a->starts_at]
-                <=> [$b->category_rank, $b->gender, $b->teamNumber(), $b->starts_at],
+            fn (Game $a, Game $b) => [$a->category_rank, $a->gender, -$a->teamNumber(), $a->starts_at]
+                <=> [$b->category_rank, $b->gender, -$b->teamNumber(), $b->starts_at],
         ])
             ->concat($upcoming->sortBy([['starts_at', 'asc'], ['category_rank', 'asc'], ['gender', 'asc']]))
             ->values();

@@ -89,7 +89,7 @@ class PublicSiteTest extends TestCase
             ->assertSeeInOrder(['Week-end du 28 novembre 2026', 'Samedi 28 novembre', 'Dimanche 29 novembre', 'ANGERS']);
     }
 
-    public function test_team_one_before_team_two_and_ten(): void
+    public function test_highest_team_number_comes_first(): void
     {
         $sync = app(ClubSync::class);
         foreach (['10' => 'DIX', '2' => 'DEUX', '1' => 'UN'] as $n => $opponent) {
@@ -101,7 +101,7 @@ class PublicSiteTest extends TestCase
 
         foreach (['teams', 'weekend', 'cards'] as $layout) {
             Setting::put('theme.layout', $layout);
-            $this->get(self::SITE.'/')->assertSeeInOrder(['>UN<', '>DEUX<', '>DIX<'], false);
+            $this->get(self::SITE.'/')->assertSeeInOrder(['>DIX<', '>DEUX<', '>UN<'], false);
         }
     }
 
@@ -121,7 +121,7 @@ class PublicSiteTest extends TestCase
 
         foreach (['weekend', 'cards'] as $layout) {
             Setting::put('theme.layout', $layout);
-            $this->get(self::SITE.'/?periode=tout')->assertSeeInOrder(['RES U11', 'RES SE EQ1', 'RES SENIOR', 'AV U17', 'AV U13']);
+            $this->get(self::SITE.'/?periode=tout')->assertSeeInOrder(['RES U11', 'RES SENIOR', 'RES SE EQ1', 'AV U17', 'AV U13']);
         }
     }
 

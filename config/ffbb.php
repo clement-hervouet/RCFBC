@@ -16,7 +16,4 @@ return [
     // Matches fetched per page during a sync.
     'page_size' => 100,
 
-    // Minutes between two automatic syncs.
-    'sync_every_minutes' => (int) env('FFBB_SYNC_EVERY', 15),
-
 ];

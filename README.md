@@ -11,7 +11,7 @@ Stack : PHP 8.3, Laravel 13, MySQL 8, Caddy.
 
 L'API ne garde qu'une dizaine de jours de matchs. La commande `php artisan ffbb:sync` copie les équipes et les matchs du club configuré dans MySQL, sans jamais rien supprimer : l'historique de la saison se construit au fil des synchronisations. Le site lit uniquement la base locale.
 
-La synchro tourne toutes les 15 minutes via le planificateur Laravel (`FFBB_SYNC_EVERY` dans `.env`). Tant qu'aucun club n'est choisi dans l'admin, elle ne fait rien.
+La synchro tourne via le planificateur Laravel : toutes les heures du samedi 10 h au dimanche 20 h, et à 6 h et 18 h le reste de la semaine (`app/Support/SyncWindow.php`). Tant qu'aucun club n'est choisi dans l'admin, elle ne fait rien.
 
 ## Premier lancement
 

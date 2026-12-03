@@ -1,7 +1,0 @@
-# Public site and admin share one Laravel app; routes are split by host name.
-{$PUBLIC_DOMAIN}, {$ADMIN_DOMAIN} {
-	root * /var/www/html/public
-	encode zstd gzip
-	php_fastcgi app:9000
-	file_server
-}

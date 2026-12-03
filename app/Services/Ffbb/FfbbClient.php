@@ -15,7 +15,14 @@ class FfbbClient
         return Http::baseUrl(rtrim(config('ffbb.base_url'), '/'))
             ->acceptJson()
             ->timeout(config('ffbb.timeout'))
-            ->retry(2, 500, throw: false);
+            ->retry(2, 500, fn (\Throwable $e) => self::isTransient($e), throw: false);
+    }
+
+    /** Retry only network errors and 5xx answers, never a 404. */
+    protected static function isTransient(\Throwable $e): bool
+    {
+        return $e instanceof \Illuminate\Http\Client\ConnectionException
+            || ($e instanceof \Illuminate\Http\Client\RequestException && $e->response->serverError());
     }
 
     /**
@@ -84,11 +91,22 @@ class FfbbClient
         return $all;
     }
 
-    /** Raw bytes of a logo/asset, or null when unavailable. */
+    /**
+     * Raw bytes of a logo/asset, or null when unavailable.
+     * The data API's proxy misses many logos, so the FFBB asset server is the fallback.
+     */
     public function asset(string $assetId): ?string
     {
         $response = $this->http()->get("/api/v1/assets/{$assetId}");
 
-        return $response->successful() ? $response->body() : null;
+        if ($response->successful()) {
+            return $response->body();
+        }
+
+        $fallback = Http::timeout(config('ffbb.timeout'))
+            ->retry(1, 500, fn (\Throwable $e) => self::isTransient($e), throw: false)
+            ->get(rtrim(config('ffbb.assets_url'), '/')."/{$assetId}", ['height' => 220, 'format' => 'webp']);
+
+        return $fallback->successful() ? $fallback->body() : null;
     }
 }

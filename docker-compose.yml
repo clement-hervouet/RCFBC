@@ -36,6 +36,10 @@ services:
   app:
     <<: *app
     command: ["php-fpm"]
+    # Unique name: "app" may also exist on caddy_default (another project).
+    networks:
+      default:
+        aliases: [rcfbc-app]
     depends_on:
       setup:
         condition: service_completed_successfully

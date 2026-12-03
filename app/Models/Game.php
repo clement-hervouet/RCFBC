@@ -27,6 +27,12 @@ class Game extends Model
         'away_score' => 'integer',
     ];
 
+    /** "CHOLET BASKET - 2" → 2; a team without a number counts as team 1. */
+    public function teamNumber(): int
+    {
+        return preg_match('/-\s*(\d+)\s*$/', (string) $this->club_team, $m) ? (int) $m[1] : 1;
+    }
+
     /** Youngest category first, then by kick-off. */
     public function scopeOrdered(Builder $query): Builder
     {

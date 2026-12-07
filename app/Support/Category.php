@@ -24,7 +24,9 @@ class Category
     {
         $name = mb_strtolower($competition);
 
-        if (preg_match('/\bu\s?(\d{1,2})\b/u', $name, $m)) {
+        // "U11", "U 11", and the committees' glued form "U11F" / "U13M" (letter right after the age).
+        // The "u" must not belong to a longer word, so "plateau 11" is not read as U11.
+        if (preg_match('/(?<![\p{L}\d])u\s?(\d{1,2})(?!\d)/u', $name, $m)) {
             $age = (int) $m[1];
             $code = 'U'.$age;
             $rank = $age;
@@ -36,9 +38,13 @@ class Category
             $rank = self::SENIOR_RANK;
         }
 
+        // Short form glued to the age: "U11F" → F, "U13M" → M.
+        preg_match('/(?<![\p{L}\d])u\s?\d{1,2}\s?([fm])(?!\p{L})/u', $name, $short);
+
         $gender = match (true) {
             (bool) preg_match('/f[ée]minin/u', $name) => 'F',
             (bool) preg_match('/masculin/u', $name) => 'M',
+            isset($short[1]) => strtoupper($short[1]),
             default => null,
         };
 

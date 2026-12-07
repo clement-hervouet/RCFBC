@@ -23,16 +23,6 @@
         </select>
     </label>
 
-    <fieldset class="seg-field">
-        <legend>Genre</legend>
-        @include('site.partials.segmented', [
-            'name' => 'genre',
-            'all' => 'Tous',
-            'choices' => \App\Http\Controllers\SiteController::GENDERS,
-            'current' => $filters['genre'],
-        ])
-    </fieldset>
-
     <label>
         <span>Équipe</span>
         <select name="equipe">
@@ -42,6 +32,16 @@
             @endforeach
         </select>
     </label>
+
+    <fieldset class="seg-field">
+        <legend>Genre</legend>
+        @include('site.partials.segmented', [
+            'name' => 'genre',
+            'all' => 'Tous',
+            'choices' => \App\Http\Controllers\SiteController::GENDERS,
+            'current' => $filters['genre'],
+        ])
+    </fieldset>
 
     <fieldset class="seg-field">
         <legend>Lieu</legend>

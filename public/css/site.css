@@ -99,7 +99,12 @@ body {
 }
 /* Sliding toggle (genre, lieu): radios + labels, the thumb slides to the checked one. */
 .seg-field { border: 0; margin: 0; padding: 0; min-width: 0; }
-@media (min-width: 521px) { .seg-field { grid-column: span 2; } }
+/* Phones: toggles take the full width. Desktop: 3 columns, so period/category/team sit on the first row and genre/venue on the second. */
+.seg-field { grid-column: 1 / -1; }
+@media (min-width: 521px) {
+    .filters { grid-template-columns: repeat(3, 1fr); }
+    .seg-field { grid-column: auto; }
+}
 .seg-field legend { font-size: .8rem; color: var(--muted); margin-bottom: 4px; padding: 0; }
 .seg {
     --n: 3;

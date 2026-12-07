@@ -65,25 +65,51 @@ class SiteController extends Controller
     }
 
     /**
-     * Drops duplicated matches (same poule, same round, same two teams).
+     * Drops duplicated matches.
      *
-     * A match rescheduled by the federation can come back with a new FFBB id while the
-     * old row stays in the database (sync never deletes). We keep the played one, then
-     * the most recently synced one. Matches without a round are never merged, so a
-     * home/away pair of the same two teams is not collapsed by mistake.
+     * The same match can exist twice with different FFBB ids (rescheduled match, or the
+     * same match listed under two spellings such as "CLUB - 1" and "CLUB", with and
+     * without logo). Two rows are duplicates when they have the same category, the same
+     * normalised teams and either the same round or the same day. We keep the played one,
+     * then the one with logos, then the most recently synced.
      */
     public static function withoutDuplicates(Collection $games): Collection
     {
-        $keep = $games
-            ->sort(fn (Game $a, Game $b) => [$b->is_played, $b->synced_at?->timestamp ?? 0]
-                <=> [$a->is_played, $a->synced_at?->timestamp ?? 0])
-            ->unique(fn (Game $g) => blank($g->round)
-                ? 'id:'.$g->id
-                : implode('|', [$g->poule_id ?: $g->competition, $g->round, $g->home_name, $g->away_name]))
-            ->pluck('id');
+        $seen = [];
+        $keep = [];
 
-        // filter() keeps the original (already sorted) order of $games.
-        return $games->filter(fn (Game $g) => $keep->contains($g->id))->values();
+        $sorted = $games->sort(fn (Game $a, Game $b) => [$b->is_played, (bool) ($b->home_logo_id || $b->away_logo_id), $b->synced_at?->timestamp ?? 0]
+            <=> [$a->is_played, (bool) ($a->home_logo_id || $a->away_logo_id), $a->synced_at?->timestamp ?? 0]);
+
+        foreach ($sorted as $g) {
+            $base = $g->category.'|'.$g->gender.'|'.self::normalizeTeam($g->home_name).'|'.self::normalizeTeam($g->away_name);
+            $keys = ['day|'.$g->starts_at->toDateString().'|'.$base];
+
+            if (! blank($g->round)) {
+                $keys[] = 'round|'.$g->round.'|'.$base;
+            }
+
+            if (array_intersect($keys, $seen)) {
+                continue;
+            }
+
+            array_push($seen, ...$keys);
+            $keep[$g->id] = true;
+        }
+
+        // filter() keeps the original order of $games.
+        return $games->filter(fn (Game $g) => isset($keep[$g->id]))->values();
+    }
+
+    /** "ETOILE SAINT LAURENT BREST - 1" and "Etoile Saint-Laurent Brest" → same key. */
+    protected static function normalizeTeam(?string $name): string
+    {
+        return (string) \Illuminate\Support\Str::of($name ?? '')
+            ->ascii()
+            ->lower()
+            ->replaceMatches('/\s*-\s*\d+\s*$/', '')
+            ->replaceMatches('/[^a-z0-9]+/', ' ')
+            ->trim();
     }
 
     /** Reads and sanitises the filter query string. */

@@ -23,15 +23,15 @@
         </select>
     </label>
 
-    <label>
-        <span>Genre</span>
-        <select name="genre">
-            <option value="">Tous</option>
-            @foreach (\App\Http\Controllers\SiteController::GENDERS as $value => $label)
-                <option value="{{ $value }}" @selected($filters['genre'] === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </label>
+    <fieldset class="seg-field">
+        <legend>Genre</legend>
+        @include('site.partials.segmented', [
+            'name' => 'genre',
+            'all' => 'Tous',
+            'choices' => \App\Http\Controllers\SiteController::GENDERS,
+            'current' => $filters['genre'],
+        ])
+    </fieldset>
 
     <label>
         <span>Équipe</span>
@@ -43,15 +43,15 @@
         </select>
     </label>
 
-    <label>
-        <span>Lieu</span>
-        <select name="lieu">
-            <option value="">Tous</option>
-            @foreach (\App\Http\Controllers\SiteController::VENUES as $value => $label)
-                <option value="{{ $value }}" @selected($filters['lieu'] === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </label>
+    <fieldset class="seg-field">
+        <legend>Lieu</legend>
+        @include('site.partials.segmented', [
+            'name' => 'lieu',
+            'all' => 'Tous',
+            'choices' => \App\Http\Controllers\SiteController::VENUES,
+            'current' => $filters['lieu'],
+        ])
+    </fieldset>
 
     <div class="filter-actions">
         <button type="submit" class="apply">Filtrer</button>

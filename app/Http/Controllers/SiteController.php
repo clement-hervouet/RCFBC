@@ -41,12 +41,9 @@ class SiteController extends Controller
         $layout = Theme::layout();
 
         $games = $this->applyFilters(Game::query()->where('club_id', $clubId), $filters)
-            // A match from a previous day that never got a score is not shown.
             ->where(fn ($q) => $q->where('is_played', true)->orWhere('starts_at', '>=', now()->startOfDay()))
-            // Only the coming weekend is shown: later weekends are hidden.
-            // endOfWeek() is this Sunday at 23:59:59 (Monday-based week), so on
-            // Saturday/Sunday the current weekend counts as the coming one.
             ->where('starts_at', '<=', now()->endOfWeek())
+            ->whereTime('starts_at', '!=', '00:00:00')
             ->ordered()
             ->get();
 

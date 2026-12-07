@@ -47,6 +47,8 @@ class SiteController extends Controller
             ->ordered()
             ->get();
 
+        $games = self::withoutDuplicates($games);
+
         return view('site.home', [
             'clubName' => Setting::get('club.name'),
             'logoUrl' => ClubLogo::url(),
@@ -60,6 +62,28 @@ class SiteController extends Controller
             'groups' => $this->group($games, $layout),
             'lastSync' => Setting::get('sync.last_success_at'),
         ]);
+    }
+
+    /**
+     * Drops duplicated matches (same poule, same round, same two teams).
+     *
+     * A match rescheduled by the federation can come back with a new FFBB id while the
+     * old row stays in the database (sync never deletes). We keep the played one, then
+     * the most recently synced one. Matches without a round are never merged, so a
+     * home/away pair of the same two teams is not collapsed by mistake.
+     */
+    public static function withoutDuplicates(Collection $games): Collection
+    {
+        $keep = $games
+            ->sort(fn (Game $a, Game $b) => [$b->is_played, $b->synced_at?->timestamp ?? 0]
+                <=> [$a->is_played, $a->synced_at?->timestamp ?? 0])
+            ->unique(fn (Game $g) => blank($g->round)
+                ? 'id:'.$g->id
+                : implode('|', [$g->poule_id ?: $g->competition, $g->round, $g->home_name, $g->away_name]))
+            ->pluck('id');
+
+        // filter() keeps the original (already sorted) order of $games.
+        return $games->filter(fn (Game $g) => $keep->contains($g->id))->values();
     }
 
     /** Reads and sanitises the filter query string. */
